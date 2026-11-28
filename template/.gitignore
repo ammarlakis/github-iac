@@ -47,7 +47,3 @@ __pycache__/
 *.pem
 *.agekey
 age-keys.txt
-# Commit only SOPS-encrypted secret inventory files.
-/secrets/**
-!/secrets/**/
-!/secrets/**/*.enc.yaml

@@ -43,25 +43,14 @@ class SchemaTests(unittest.TestCase):
             with self.subTest(data=data):
                 self.assertFalse(preset_validator.is_valid(data))
 
-    def test_apps(self):
-        self.validate({"preset": "standard", "apps": ["bot"]})
-        self.validators["repository-preset.schema"].validate({"apps": []})
-        self.validators["repository-defaults.schema"].validate({"apps": ["bot"]})
-        validator = self.validators["app.schema"]
-        validator.validate({"installation_id": 123})
-        validator.validate({"manifest": {"name": "Bot", "url": "https://example.com", "default_permissions": {"contents": "read"}}, "publisher": False})
-        for data in [{}, {"installation_id": -1}, {"manifest": {"name": "Bot"}}, {"manifest": {"name": "Bot", "url": "http://example.com"}}, {"installation_id": 1, "pem": "plaintext"}]:
-            with self.subTest(data=data):
-                self.assertFalse(validator.is_valid(data))
-        self.assertFalse(self.validators["repository.schema"].is_valid({"visibility": "private", "apps": ["bot", "bot"]}))
-
     def test_shared_settings_and_schema_boundaries(self):
-        shared = {"has_wiki": False, "apps": ["bot"], "actions": {"allowed_actions": "selected", "allowed_actions_config": {"github_owned_allowed": True}}, "rulesets": {"main": {"rules": {"deletion": True}}}}
+        shared = {"has_wiki": False, "actions": {"allowed_actions": "selected", "allowed_actions_config": {"github_owned_allowed": True}}, "rulesets": {"main": {"rules": {"deletion": True}}}}
         for name in ["repository.schema", "repository-preset.schema", "repository-defaults.schema"]:
             validator = self.validators[name]
             data = {**shared, **({"visibility": "private"} if name == "repository.schema" else {})}
             with self.subTest(schema=name):
                 validator.validate(data)
+                self.assertFalse(validator.is_valid({**data, "apps": ["bot"]}))
                 self.assertFalse(validator.is_valid({**data, "unknown": True}))
                 self.assertFalse(validator.is_valid({**data, "has_wiki": "false"}))
                 self.assertFalse(validator.is_valid({**data, "actions": {"unknown": True}}))
