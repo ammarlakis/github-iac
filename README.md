@@ -10,6 +10,8 @@ copier copy https://github.com/ammarlakis/github-iac myproject/
 
 See the [generated project guide](template/README.md) for configuration, authentication, and Terraform usage. Generated projects include `just update` to run `copier update --skip-answered`. Set `add_justfile=false` when copying to omit that Justfile.
 
+When updating from v1.8.0, migrate repository defaults **before** running Copier. If your project has `data/defaults.yaml`, move it to `data/repositories/_defaults.yaml`, change its schema hint to `../../schemas/repository-defaults.schema.json`, and commit the move. This preserves customized defaults when Copier updates the template.
+
 ## Repository layout
 
 - `copier.yaml` defines template questions and selects `template/` as the source directory.

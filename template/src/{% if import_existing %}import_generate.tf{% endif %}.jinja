@@ -1,6 +1,6 @@
 # Fetch detailed information for each existing repository
 data "github_repository" "existing" {
-  for_each = toset(data.github_repositories.existing.names)
+  for_each = setsubtract(toset(data.github_repositories.existing.names), ["_defaults"])
   name     = each.value
 }
 

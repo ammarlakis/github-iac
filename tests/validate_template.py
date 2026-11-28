@@ -68,14 +68,14 @@ run "no_opt_in" {
   }
 }
 ''')
-    (dest / "data/defaults.yaml").unlink()
+    (dest / "data/repositories/_defaults.yaml").unlink()
     # Existing generated projects need not have a presets directory.
     (dest / "data/presets/standard.yaml").unlink()
     (dest / "data/presets").rmdir()
     terraform(dest, "test", "-no-color")
     (tests / "defaults.tftest.hcl").unlink()
     defaults = {"has_wiki": False, "actions": {"enabled": True, "allowed_actions": "selected", "allowed_actions_config": {"github_owned_allowed": True}, "default_workflow_permissions": "read"}, "pages": {"build_type": "workflow"}, "security": {"vulnerability_alerts": True}, "rulesets": {"baseline": {"rules": {"deletion": True}}}}
-    (dest / "data/defaults.yaml").write_text(yaml.safe_dump(defaults))
+    (dest / "data/repositories/_defaults.yaml").write_text(yaml.safe_dump(defaults))
     repo = {"visibility": "private", "fork": {"owner": "upstream", "repository": "source"}, "pages": {"cname": "example.org"}, "actions": {"can_approve_pull_request_reviews": False}, "security": {"dependabot_security_updates": True, "secret_scanning": False, "advanced_security": False, "code_security": False, "secret_scanning_push_protection": False, "secret_scanning_ai_detection": False, "secret_scanning_non_provider_patterns": False}, "rulesets": {"main": {"rules": {"non_fast_forward": True, "required_signatures": True, "pull_request": {"required_approving_review_count": 2, "required_review_thread_resolution": True}, "required_status_checks": {"required_checks": [{"context": "test"}]}}}}}
     (dest / "data/repositories/options.yaml").write_text(yaml.safe_dump(repo))
     (dest / "data/repositories/legacy.yaml").write_text(yaml.safe_dump({"visibility": "public", "rulesets": {}, "pages": {"build_type": "legacy", "branch": "gh-pages", "path": "/docs"}}))
@@ -147,7 +147,7 @@ run "presets" {
     terraform(dest, "test", "-no-color")
     # Defaults can supply visibility and other settings to a repository with no overrides.
     defaults.update({"visibility": "internal", "description": "Default description", "topics": ["default"], "permissions": {"users": {"pull": ["reader"]}}})
-    (dest / "data/defaults.yaml").write_text(yaml.safe_dump(defaults))
+    (dest / "data/repositories/_defaults.yaml").write_text(yaml.safe_dump(defaults))
     (dest / "data/repositories/defaults-only.yaml").write_text("{}\n")
     (tests / "inherited-defaults.tftest.hcl").write_text('''mock_provider "github" {}
 run "inherited_defaults" {
@@ -160,16 +160,16 @@ run "inherited_defaults" {
 ''')
     terraform(dest, "test", "-no-color")
     defaults.pop("visibility")
-    (dest / "data/defaults.yaml").write_text(yaml.safe_dump(defaults))
+    (dest / "data/repositories/_defaults.yaml").write_text(yaml.safe_dump(defaults))
     result = subprocess.run(["terraform", f"-chdir={dest / 'src'}", "test", "-no-color"], env=env, capture_output=True, text=True)
-    assert result.returncode != 0 and "Set visibility in data/defaults.yaml" in result.stderr, result.stdout + result.stderr
+    assert result.returncode != 0 and "Set visibility in data/repositories/_defaults.yaml" in result.stderr, result.stdout + result.stderr
     defaults["visibility"] = "internal"
-    (dest / "data/defaults.yaml").write_text(yaml.safe_dump(defaults))
+    (dest / "data/repositories/_defaults.yaml").write_text(yaml.safe_dump(defaults))
     # Run the real schema provider against an invalid defaults file before merging.
-    (dest / "data/defaults.yaml").write_text(yaml.safe_dump({**defaults, "fork": {"owner": "upstream", "repository": "repo"}}))
+    (dest / "data/repositories/_defaults.yaml").write_text(yaml.safe_dump({**defaults, "fork": {"owner": "upstream", "repository": "repo"}}))
     result = subprocess.run(["terraform", f"-chdir={dest / 'src'}", "test", "-filter=tests/inherited-defaults.tftest.hcl", "-no-color"], env=env, capture_output=True, text=True)
     assert result.returncode != 0 and "jsonschema_validator.defaults" in result.stderr and "/fork" in result.stderr, result.stdout + result.stderr
-    (dest / "data/defaults.yaml").write_text(yaml.safe_dump(defaults))
+    (dest / "data/repositories/_defaults.yaml").write_text(yaml.safe_dump(defaults))
     (dest / "data/repositories/missing-preset.yaml").write_text(yaml.safe_dump({"preset": "missing"}))
     result = subprocess.run(["terraform", f"-chdir={dest / 'src'}", "test", "-no-color"], env=env, capture_output=True, text=True)
     assert result.returncode != 0 and "Invalid index" in result.stderr, result.stdout + result.stderr

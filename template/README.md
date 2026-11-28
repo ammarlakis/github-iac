@@ -194,16 +194,16 @@ description: "This is an awesome repository"
 has_wiki: false
 ```
 
-Settings apply in this order: `data/defaults.yaml`, the selected preset, then repository settings. Presets can contain any repository setting except `preset`; defaults also exclude `fork`, which belongs in a repository file or an explicit preset. A repository can omit `visibility` when defaults or its preset supplies it; Terraform rejects a repository without visibility after merging. A repository file containing `{}` inherits all defaults. Referencing a missing preset fails the Terraform plan.
+Settings apply in this order: `data/repositories/_defaults.yaml`, the selected preset, then repository settings. Presets can contain any repository setting except `preset`; defaults also exclude `fork`, which belongs in a repository file or an explicit preset. A repository can omit `visibility` when defaults or its preset supplies it; Terraform rejects a repository without visibility after merging. A repository file containing `{}` inherits all defaults. Referencing a missing preset fails the Terraform plan.
 
 The `actions`, `security`, and `pages` objects merge one level deep across all three layers. Other values, including lists, `permissions`, nested objects, and the entire `rulesets` map, are replaced by the later layer. Use `rulesets: {}` to clear inherited rulesets. Pages defaults apply only when the preset or repository includes a `pages` object.
 
 #### Shared defaults, Actions, and Pages
 
-Use `data/defaults.yaml` for shared repository settings. Presets and repository YAML override those values. `actions` and `security` objects merge one level deep; nested objects and the entire `rulesets` map are replaced when specified on a repository. Use `rulesets: {}` to opt out of inherited rulesets. Omitted settings are not managed by the new policy resources.
+Use `data/repositories/_defaults.yaml` for shared repository settings. The filename `_defaults.yaml` is reserved in this directory. Before running Copier update on an existing project, move `data/defaults.yaml` to `data/repositories/_defaults.yaml`, update its schema comment as shown below, and commit the move. Copier preserves the existing destination. The legacy path still works on its own; if both files exist, resolve them into one before planning. Presets and repository YAML override those values. `actions` and `security` objects merge one level deep; nested objects and the entire `rulesets` map are replaced when specified on a repository. Use `rulesets: {}` to opt out of inherited rulesets. Omitted settings are not managed by the new policy resources.
 
 ```yaml
-# yaml-language-server: $schema=../schemas/repository-defaults.schema.json
+# yaml-language-server: $schema=../../schemas/repository-defaults.schema.json
 visibility: private
 allow_squash_merge: true
 allow_merge_commit: false

@@ -43,7 +43,10 @@ jobs:
         uses: dcarbone/install-yq-action@v1.1.1
 
       - name: Generate Repository YAML
+        env:
+          REPO_NAME: ${{ inputs.name }}
         run: |
+          [[ "$REPO_NAME" =~ ^[a-zA-Z0-9_.-]+$ && "$REPO_NAME" != "_defaults" ]] || { echo "Invalid or reserved repository name"; exit 1; }
           # Start the YAML content
           yaml_content=""
 

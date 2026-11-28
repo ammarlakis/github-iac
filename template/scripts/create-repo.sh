@@ -18,6 +18,11 @@ if [[ -z "$repo_name" ]]; then
     exit 1
 fi
 
+if [[ ! "$repo_name" =~ ^[a-zA-Z0-9_.-]+$ || "$repo_name" == "_defaults" ]]; then
+    echo "Invalid or reserved repository name"
+    exit 1
+fi
+
 # Check if file already exists
 repo_file="$REPOS_DIR/$repo_name.yaml"
 if [[ -f "$repo_file" ]]; then

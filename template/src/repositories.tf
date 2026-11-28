@@ -69,7 +69,7 @@ resource "github_repository" "create" {
 
     precondition {
       condition     = try(contains(["private", "public", "internal"], each.value.visibility), false)
-      error_message = "Set visibility in data/defaults.yaml, the selected preset, or the repository file."
+      error_message = "Set visibility in data/repositories/_defaults.yaml, the selected preset, or the repository file."
     }
 
     precondition {

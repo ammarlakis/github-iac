@@ -1,5 +1,8 @@
 _subdirectory: template
 
+_skip_if_exists:
+  - data/repositories/_defaults.yaml
+
 _exclude:
   - "~*"
   - "*.py[co]"
